@@ -1,0 +1,28 @@
+วิธีการรันระบบด้วยตัวเองในอนาคต
+หากต้องการรัน Backend ใหม่ ให้ทำตามขั้นตอนดังนี้:
+
+เปิด Terminal และเข้าไปที่โฟลเดอร์ backend:
+powershell
+
+cd backend
+
+
+สั่งรันเซิร์ฟเวอร์ด้วย Python Virtual Environment:
+powershell
+..\venv\Scripts\python.exe run.py
+
+
+ตรวจสอบสถานะการเชื่อมต่อฐานข้อมูลผ่าน API Health Check:
+เปิดลิงก์นี้บนบราวเซอร์: http://localhost:8000/health
+
+คุณจะได้รับผลลัพธ์ที่ยืนยันว่าเชื่อมต่อฐานข้อมูล PostgreSQL สำเร็จ:
+json
+{
+  "status": "healthy",
+  "database": "connected",
+  "vector_db": "connected",
+  "ai_provider": "ollama"
+}
+
+
+API sk-or-v1-YOUR_KEY_HERE

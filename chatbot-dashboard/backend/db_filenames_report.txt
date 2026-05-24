@@ -1,0 +1,28 @@
+ID: txt_4a63a10aeb6d
+  Filename: test_manual.txt
+  Status: completed
+  Error: None
+ID: pdf_7067f675f642
+  Filename: คู่มือการใช้งานระบบอัดCO2_Th.pdf
+  Status: completed
+  Error: None
+ID: pdf_ea687f2c9c40
+  Filename: LM1512-Operations-Manual-04-01-2022.pdf
+  Status: completed
+  Error: None
+ID: pdf_7c4955728d41
+  Filename: ROPP-Capper-Manual-TENCO-DECANDING_HEAD.pdf
+  Status: completed
+  Error: None
+ID: pdf_4f852fc5bd53
+  Filename: คู่มือทดสอบการทำงาน.txt
+  Status: failed
+  Error: Stream has ended unexpectedly
+ID: pdf_f71acd2e9293
+  Filename: คู่มือทดสอบการทำงาน.txt
+  Status: failed
+  Error: Stream has ended unexpectedly
+ID: pdf_28e6c8781b90
+  Filename: คู่มือทดสอบการทำงาน.txt
+  Status: failed
+  Error: Stream has ended unexpectedly

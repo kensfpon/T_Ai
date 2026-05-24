@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>T Ai — AI Assistant</title>
+    <meta name="description" content="T Ai - ผู้ช่วย AI อัจฉริยะ รองรับภาษาไทย พร้อม RAG ค้นหาจากเอกสาร">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background Blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <div class="app-container">
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Sidebar Header -->
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-fire-flame-curved"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-name">T Ai</span>
+                        <span class="logo-tag">Powered by Gemini</span>
+                    </div>
+                </div>
+                <button class="sidebar-close-btn" id="sidebar-close-btn" title="ปิดเมนู">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- New Chat Button -->
+            <div class="sidebar-new-chat">
+                <button id="new-chat-btn" class="new-chat-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>สนทนาใหม่</span>
+                </button>
+            </div>
+
+            <!-- Chat History -->
+            <div class="sidebar-content">
+                <div class="history-section">
+                    <div class="history-label">
+                        <i class="fa-regular fa-clock"></i>
+                        <span>ประวัติสนทนา</span>
+                    </div>
+                    <ul id="history-list"></ul>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <!-- Stats Card -->
+                <div class="stats-card">
+                    <div class="stat-item">
+                        <span class="stat-icon"><i class="fa-solid fa-bolt"></i></span>
+                        <span class="stat-label">API Calls</span>
+                        <span class="stat-value" id="api-calls-count">0</span>
+                    </div>
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="footer-actions">
+                    <button id="db-viewer-btn" class="footer-btn" title="Database">
+                        <i class="fa-solid fa-database"></i>
+                        <span>Database</span>
+                    </button>
+                    <button id="ocr-btn" class="footer-btn ocr" title="OCR">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>OCR</span>
+                    </button>
+                    <button id="settings-btn" class="footer-btn" title="Settings">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Settings</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="hamburger-btn" id="hamburger-btn" title="เมนู">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="header-title-group">
+                        <h1 id="current-chat-title">T Ai</h1>
+                        <span class="status-badge" id="api-status">ต้องการ API Key</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <!-- RAG Status Indicator -->
+                    <div class="rag-indicator" id="rag-indicator" title="RAG Status">
+                        <span class="rag-dot"></span>
+                        <span id="rag-status-text">RAG</span>
+                    </div>
+
+                    <!-- Day/Night Toggle -->
+                    <div class="theme-toggle-wrapper" title="สลับธีม">
+                        <button class="theme-toggle-btn" id="theme-toggle-btn">
+                            <span class="theme-icon sun"><i class="fa-solid fa-sun"></i></span>
+                            <span class="theme-icon moon"><i class="fa-solid fa-moon"></i></span>
+                            <span class="theme-thumb"></span>
+                        </button>
+                    </div>
+
+                    <button class="icon-action-btn" id="clear-chat-btn" title="ล้างแชต">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Container -->
+            <div class="chat-container" id="chat-container">
+                <!-- Welcome Screen -->
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="welcome-animation">
+                        <div class="welcome-orb">
+                            <i class="fa-solid fa-fire-flame-curved"></i>
+                        </div>
+                        <div class="welcome-rings">
+                            <div class="ring ring-1"></div>
+                            <div class="ring ring-2"></div>
+                            <div class="ring ring-3"></div>
+                        </div>
+                    </div>
+                    <h2 class="welcome-title">สวัสดี, ฉันคือ <span>T Ai</span></h2>
+                    <p class="welcome-subtitle">ถามฉันได้ทุกอย่าง — รองรับภาษาไทย และค้นหาจากเอกสารด้วย RAG</p>
+                    <div class="quick-prompts">
+                        <button class="quick-prompt" onclick="setQuickPrompt('อธิบาย RAG คืออะไร?')">
+                            <i class="fa-solid fa-book-open"></i> อธิบาย RAG
+                        </button>
+                        <button class="quick-prompt" onclick="setQuickPrompt('สรุปเอกสารที่อัปโหลดให้หน่อย')">
+                            <i class="fa-solid fa-file-lines"></i> สรุปเอกสาร
+                        </button>
+                        <button class="quick-prompt" onclick="setQuickPrompt('ช่วยแปลเอกสารนี้เป็นภาษาไทย')">
+                            <i class="fa-solid fa-language"></i> แปลภาษา
+                        </button>
+                        <button class="quick-prompt" onclick="setQuickPrompt('วิเคราะห์รูปภาพนี้ให้หน่อย')">
+                            <i class="fa-solid fa-image"></i> วิเคราะห์รูป
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <!-- Image Preview (when image selected for chat) -->
+                <div class="chat-image-preview" id="chat-image-preview" style="display:none;">
+                    <div class="preview-inner">
+                        <img id="chat-preview-img" src="" alt="preview">
+                        <button class="remove-img-btn" id="remove-chat-img" title="ลบรูป">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <span class="preview-label">รูปภาพที่จะถาม AI</span>
+                </div>
+
+                <div class="input-wrapper" id="input-wrapper">
+                    <!-- Attach Image Button -->
+                    <button class="input-action-btn" id="attach-image-btn" title="แนบรูปภาพเพื่อถาม AI">
+                        <i class="fa-solid fa-image"></i>
+                    </button>
+                    <input type="file" id="chat-image-input" accept="image/*" style="display:none;">
+
+                    <textarea id="message-input" placeholder="พิมพ์ข้อความ หรือแนบรูปเพื่อถาม T Ai..." rows="1"></textarea>
+
+                    <!-- RAG Toggle in Input -->
+                    <div class="rag-toggle-pill" title="เปิด/ปิด RAG">
+                        <label class="rag-toggle-label">
+                            <input type="checkbox" id="rag-toggle" checked>
+                            <span class="rag-pill-track">
+                                <span class="rag-pill-thumb"></span>
+                                <span class="rag-pill-text on">RAG</span>
+                                <span class="rag-pill-text off">RAG</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <button id="send-btn" class="send-btn" disabled title="ส่งข้อความ">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="input-footer">
+                    T Ai อาจให้ข้อมูลที่ไม่ถูกต้อง กรุณาตรวจสอบก่อนนำไปใช้
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== SETTINGS MODAL ===== -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal modal-settings">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <div class="modal-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-light));">
+                        <i class="fa-solid fa-gear"></i>
+                    </div>
+                    <div>
+                        <h2>การตั้งค่า T Ai</h2>
+                        <p>กำหนดค่า AI และพฤติกรรมการตอบ</p>
+                    </div>
+                </div>
+                <button class="close-btn" id="close-settings"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="tab-connection">
+                    <i class="fa-solid fa-link"></i> Connection
+                </button>
+                <button class="tab-btn" data-tab="tab-persona">
+                    <i class="fa-solid fa-user-gear"></i> Persona
+                </button>
+                <button class="tab-btn" data-tab="tab-rules">
+                    <i class="fa-solid fa-shield-halved"></i> Q&amp;A Rules
+                </button>
+            </div>
+
+            <div class="modal-content">
+                <!-- Tab: Connection -->
+                <div class="tab-pane active" id="tab-connection">
+                    <div class="form-group">
+                        <label for="api-key"><i class="fa-solid fa-key"></i> Gemini / OpenRouter API Key</label>
+                        <div class="input-with-icon">
+                            <input type="password" id="api-key" placeholder="AIza... หรือ sk-or-v1-...">
+                            <button class="input-eye-btn" id="toggle-api-key-visibility" type="button">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                        <p class="help-text">API Key ถูกเก็บในเบราว์เซอร์เท่านั้น ไม่ส่งไปที่อื่น</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="model-select"><i class="fa-solid fa-robot"></i> เลือก Model</label>
+                        <select id="model-select">
+                            <optgroup label="Google Gemini">
+                                <option value="gemini-2.5-flash">Gemini 2.5 Flash (แนะนำ)</option>
+                                <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                                <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                                <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                            </optgroup>
+                            <optgroup label="OpenRouter (Free)">
+                                <option value="openrouter/owl-alpha">Owl Alpha (Free)</option>
+                                <option value="baidu/cobuddy:free">Baidu Qianfan CoBuddy (Free)</option>
+                                <option value="google/gemma-4-31b-it:free">Gemma 4 31B IT (Free)</option>
+                                <option value="google/gemma-2-9b-it:free">Gemma 2 9B IT (Free)</option>
+                                <option value="meta/llama-3-8b-instruct:free">Llama 3 8B Instruct (Free)</option>
+                                <option value="mistralai/mistral-7b-instruct:free">Mistral 7B Instruct (Free)</option>
+                            </optgroup>
+                            <optgroup label="Local AI (Ollama)">
+                                <option value="ollama-qwen2.5:3b">Qwen 2.5 3B (Local)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tab: Persona -->
+                <div class="tab-pane" id="tab-persona">
+                    <div class="form-group">
+                        <label>เลือก AI Persona</label>
+                        <div class="persona-grid">
+                            <div class="persona-card active" data-persona="general">
+                                <div class="persona-icon"><i class="fa-solid fa-robot"></i></div>
+                                <div class="persona-info">
+                                    <h4>ผู้ช่วยทั่วไป</h4>
+                                    <p>ตอบได้ทุกเรื่อง</p>
+                                </div>
+                            </div>
+                            <div class="persona-card" data-persona="thai">
+                                <div class="persona-icon"><i class="fa-solid fa-language"></i></div>
+                                <div class="persona-info">
+                                    <h4>ผู้เชี่ยวชาญไทย</h4>
+                                    <p>ตอบภาษาไทยสุภาพ</p>
+                                </div>
+                            </div>
+                            <div class="persona-card" data-persona="technical">
+                                <div class="persona-icon"><i class="fa-solid fa-gears"></i></div>
+                                <div class="persona-info">
+                                    <h4>วิศวกรเทคนิค</h4>
+                                    <p>เชี่ยวชาญด้านเทคนิค</p>
+                                </div>
+                            </div>
+                            <div class="persona-card" data-persona="concise">
+                                <div class="persona-icon"><i class="fa-solid fa-bolt"></i></div>
+                                <div class="persona-info">
+                                    <h4>กระชับ ตรงประเด็น</h4>
+                                    <p>ไม่มีคำฟุ่มเฟือย</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="system-instruction">คำสั่งระบบกำหนดเอง</label>
+                        <textarea id="system-instruction" rows="3" placeholder="ระบุบทบาทและคำสั่งพิเศษสำหรับ AI..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Tab: Rules -->
+                <div class="tab-pane" id="tab-rules">
+                    <div class="form-group">
+                        <label>กฎควบคุมการถาม-ตอบ</label>
+
+                        <div class="rule-item">
+                            <div class="rule-info">
+                                <span class="rule-title">ตอบเป็นภาษาไทยเสมอ</span>
+                                <span class="rule-desc">แปลบริบทเอกสารและตอบเป็นภาษาไทย</span>
+                            </div>
+                            <label class="switch"><input type="checkbox" id="rule-thai-only" checked><span class="slider"></span></label>
+                        </div>
+
+                        <div class="rule-item">
+                            <div class="rule-info">
+                                <span class="rule-title">ตอบอิงจากเอกสารเท่านั้น</span>
+                                <span class="rule-desc">AI จะปฏิเสธการเดาเกินบริบท</span>
+                            </div>
+                            <label class="switch"><input type="checkbox" id="rule-facts-only" checked><span class="slider"></span></label>
+                        </div>
+
+                        <div class="rule-item">
+                            <div class="rule-info">
+                                <span class="rule-title">ใช้ภาษาสุภาพ (ครับ/ค่ะ)</span>
+                                <span class="rule-desc">บังคับใช้คำลงท้ายสุภาพ</span>
+                            </div>
+                            <label class="switch"><input type="checkbox" id="rule-polite" checked><span class="slider"></span></label>
+                        </div>
+
+                        <div class="rule-item">
+                            <div class="rule-info">
+                                <span class="rule-title">อธิบายเป็นขั้นตอน</span>
+                                <span class="rule-desc">จัดรูปแบบคำตอบเป็น bullet points</span>
+                            </div>
+                            <label class="switch"><input type="checkbox" id="rule-step-by-step"><span class="slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ตัวอย่าง Prompt ที่ส่ง AI</label>
+                        <div class="preview-box" id="prompt-preview">กำลังโหลด...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-primary w-100" id="save-settings">
+                    <i class="fa-solid fa-floppy-disk"></i> บันทึกการตั้งค่า
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DATABASE MODAL ===== -->
+    <div class="modal-overlay" id="db-viewer-modal">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <div class="modal-icon" style="background: linear-gradient(135deg, #f97316, #fb923c);">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div>
+                        <h2>Database (คลังข้อมูล)</h2>
+                        <p>อัปโหลด ตรวจสอบ และลบเอกสารในฐานข้อมูล RAG</p>
+                    </div>
+                </div>
+                <button class="close-btn" id="close-db-viewer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Upload Zone — only in Database -->
+                <div class="upload-zone" id="db-upload-zone"
+                     ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                     ondragleave="this.classList.remove('drag-over')"
+                     ondrop="handleDBDrop(event)">
+                    <input type="file" id="upload-file" multiple
+                           accept=".pdf,.xlsx,.xls,.docx,.doc,.txt,.jpg,.jpeg,.png,.webp">
+                    <div class="upload-zone-inner" onclick="document.getElementById('upload-file').click()">
+                        <div class="upload-icon-wrap">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <div class="upload-text">
+                            <strong>ลากวางไฟล์ หรือคลิกเพื่อเลือก</strong>
+                            <span>PDF · Excel · Word · TXT · รูปภาพ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Progress -->
+                <div id="upload-progress-container" style="display:none;">
+                    <div class="upload-progress-bar-wrap">
+                        <div class="upload-progress-label" id="upload-progress-label">กำลังอัปโหลด...</div>
+                        <div class="upload-progress-track">
+                            <div class="upload-progress-fill" id="upload-progress-fill" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DB Stats -->
+                <div class="db-stats-grid">
+                    <div class="db-stat-card">
+                        <span class="db-stat-icon" style="color: var(--primary);"><i class="fa-solid fa-file"></i></span>
+                        <span class="db-stat-num" id="db-stat-files">0</span>
+                        <span class="db-stat-text">ไฟล์ทั้งหมด</span>
+                    </div>
+                    <div class="db-stat-card">
+                        <span class="db-stat-icon" style="color: #10b981;"><i class="fa-solid fa-puzzle-piece"></i></span>
+                        <span class="db-stat-num" id="db-stat-chunks">0</span>
+                        <span class="db-stat-text">Indexed Chunks</span>
+                    </div>
+                    <div class="db-stat-card">
+                        <span class="db-stat-icon" style="color: #f59e0b;"><i class="fa-solid fa-hard-drive"></i></span>
+                        <span class="db-stat-num" id="db-stat-size">0 KB</span>
+                        <span class="db-stat-text">ขนาดรวม</span>
+                    </div>
+                </div>
+
+                <!-- Documents Table -->
+                <div class="db-table-wrap">
+                    <table class="db-table">
+                        <thead>
+                            <tr>
+                                <th>ชื่อไฟล์</th>
+                                <th>ประเภท</th>
+                                <th>Chunks</th>
+                                <th>ขนาด</th>
+                                <th>สถานะ</th>
+                                <th style="text-align:center;">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="db-files-table-body">
+                            <tr>
+                                <td colspan="6" class="db-empty-row">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลด...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== OCR MODAL ===== -->
+    <div class="modal-overlay" id="ocr-modal">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <div class="modal-icon" style="background: linear-gradient(135deg, #7c3aed, #a78bfa);">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <div>
+                        <h2>OCR — อ่านข้อความจากรูป</h2>
+                        <p>รองรับ JPG · PNG · PDF สแกน · ภาษาไทย + อังกฤษ</p>
+                    </div>
+                </div>
+                <button class="close-btn" id="close-ocr-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="ocr-drop-zone" class="upload-zone ocr-zone"
+                     onclick="document.getElementById('ocr-file-input').click()"
+                     ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                     ondragleave="this.classList.remove('drag-over')"
+                     ondrop="handleOCRDrop(event)">
+                    <input type="file" id="ocr-file-input" accept=".jpg,.jpeg,.png,.bmp,.tiff,.tif,.webp,.gif,.pdf" style="display:none;" onchange="handleOCRFileSelect(event)">
+                    <div class="upload-zone-inner">
+                        <div class="upload-icon-wrap" style="background: rgba(167,139,250,0.15); color:#a78bfa;">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <div class="upload-text">
+                            <strong>ลากวางไฟล์ หรือคลิกเพื่อเลือก</strong>
+                            <span>JPG · PNG · BMP · TIFF · WebP · GIF · PDF</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ocr-preview-row" style="display:none;" class="ocr-preview-row">
+                    <div class="ocr-img-wrap">
+                        <img id="ocr-image-preview" src="" alt="preview">
+                        <div id="ocr-pdf-icon" style="display:none;">
+                            <i class="fa-solid fa-file-pdf"></i><span>PDF</span>
+                        </div>
+                    </div>
+                    <div class="ocr-options">
+                        <div id="ocr-file-info" class="ocr-file-info"></div>
+                        <div id="ocr-force-row" class="ocr-force-row">
+                            <label class="switch"><input type="checkbox" id="ocr-force-toggle"><span class="slider"></span></label>
+                            <span>Force OCR สำหรับ PDF สแกน</span>
+                        </div>
+                        <button id="ocr-run-btn" class="btn-primary btn-purple" onclick="runOCRUpload()">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> เริ่ม OCR
+                        </button>
+                    </div>
+                </div>
+
+                <div id="ocr-status-bar" style="display:none;" class="ocr-status-bar">
+                    <i id="ocr-status-icon" class="fa-solid fa-spinner fa-spin"></i>
+                    <span id="ocr-status-text">กำลังประมวลผล OCR...</span>
+                    <div class="ocr-progress-track">
+                        <div id="ocr-progress-bar" class="ocr-progress-fill" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div id="ocr-result-box" style="display:none;" class="ocr-result-box">
+                    <div class="ocr-result-header">
+                        <span class="ocr-result-label"><i class="fa-solid fa-file-lines"></i> ข้อความที่อ่านได้</span>
+                        <div class="ocr-result-actions">
+                            <span id="ocr-chunk-count" class="ocr-chunk-badge"></span>
+                            <button onclick="copyOCRText()" class="btn-sm btn-purple-outline">
+                                <i class="fa-regular fa-copy"></i> คัดลอก
+                            </button>
+                            <button onclick="sendOCRToChat()" class="btn-sm btn-accent-outline">
+                                <i class="fa-solid fa-paper-plane"></i> ส่งไปแชต
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="ocr-result-text" readonly class="ocr-result-textarea"></textarea>
+                    <div class="ocr-result-meta">
+                        <span id="ocr-meta-info"></span>
+                        <span class="ocr-saved-badge"><i class="fa-solid fa-database"></i> บันทึกลง RAG แล้ว</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="rag-service.js"></script>
+    <script src="tai-ui.js"></script>
+    <script src="app-rag-enhanced.js"></script>
+    <script>
+        // Quick prompt helper
+        function setQuickPrompt(text) {
+            const input = document.getElementById('message-input');
+            if (input) {
+                input.value = text;
+                input.dispatchEvent(new Event('input'));
+                input.focus();
+            }
+        }
+
+        // DB Drop handler
+        function handleDBDrop(event) {
+            event.preventDefault();
+            document.getElementById('db-upload-zone').classList.remove('drag-over');
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                const input = document.getElementById('upload-file');
+                input.files = files;
+                input.dispatchEvent(new Event('change'));
+            }
+        }
+    </script>
+</body>
+</html>

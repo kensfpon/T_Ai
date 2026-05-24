@@ -1,0 +1,42 @@
+d:\T-Ai\chatbot-dashboard/
+├── 📄 QUICK_START.md                     (START HERE - 20 min setup)
+├── 📄 RAG_DOCUMENTATION.md                (Complete reference)
+├── 📄 ARCHITECTURE.md                     (System design & flows)
+├── 📄 IMPLEMENTATION_SUMMARY.md           (Overview of what was built)
+├── .gitignore                             (Don't commit secrets!)
+│
+├── 📁 frontend/
+│   ├── index.html                         (Existing UI)
+│   ├── app.js                             (Original - keep for reference)
+│   ├── app-rag-enhanced.js    ⭐         (NEW: RAG-enabled chat)
+│   ├── rag-service.js         ⭐         (NEW: API client)
+│   └── style.css                          (Existing styles)
+│
+├── 📁 backend/                            (FastAPI RAG Server)
+│   ├── main.py                ⭐         (FastAPI app + 8 endpoints)
+│   ├── config.py              ⭐         (Type-safe configuration)
+│   ├── database.py            ⭐         (Async PostgreSQL setup)
+│   ├── models.py              ⭐         (SQLAlchemy ORM models)
+│   ├── schemas.py             ⭐         (Pydantic validation)
+│   │
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── document_processor.py ⭐      (Extract PDF/Excel/Word/Images)
+│   │   └── rag_retrieval.py    ⭐       (ChromaDB semantic search)
+│   │
+│   ├── tests/
+│   │   ├── __init__.py
+│   │   └── test_rag.py        ⭐        (Pytest async tests)
+│   │
+│   ├── requirements.txt        ⭐        (Python dependencies)
+│   ├── .env.example            ⭐        (Configuration template)
+│   ├── run.py                  ⭐        (Cross-platform startup)
+│   ├── run.sh                  ⭐        (Linux/Mac startup)
+│   ├── Dockerfile              ⭐        (Container image)
+│   ├── uploads/                          (Will store uploaded files)
+│   └── data/chroma_db/                   (Will store vector embeddings)
+│
+├── docker-compose.yml          ⭐        (Multi-container orchestration)
+└── README.md                             (Start here)
+
+⭐ = Newly created files

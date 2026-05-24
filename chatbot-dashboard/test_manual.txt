@@ -1,0 +1,7 @@
+Nexus AI Maintenance SOP
+Document ID: SOP-2026-NEXUS
+Emergency Shutdown Procedure:
+1. Locate the master circuit breaker on Panel B.
+2. Turn the selector switch to the OFF position.
+3. Wait 30 seconds for the capacitors to discharge fully.
+4. Verify that the secondary status indicator LED turns solid blue.
