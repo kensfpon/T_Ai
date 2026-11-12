@@ -341,7 +341,7 @@ async def ocr_upload(
 ):
     """
     Upload an image or scanned PDF for OCR text extraction.
-    - Images (jpg, png, jpeg, bmp, tiff, webp, gif): full EasyOCR extraction
+    - Images (jpg, png, jpeg, bmp, tiff, webp, gif): full OCR extraction (OpenThai 2.0 OCR Markdown)
     - PDFs with force_ocr=False: try native text first, OCR fallback if < 50 chars
     - PDFs with force_ocr=True: always use OCR (for fully scanned PDFs)
 

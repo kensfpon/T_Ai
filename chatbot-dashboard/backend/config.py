@@ -53,6 +53,14 @@ class Settings(BaseSettings):
         "scada_alarm"
     ]
 
+    # OCR
+    # openthai = iApp OpenThai 2.0 OCR Markdown, served by the thai_ocr container
+    # easyocr  = in-process EasyOCR (requires `pip install easyocr`)
+    ocr_engine: str = "openthai"
+    openthai_ocr_url: str = "http://localhost:8001"
+    ocr_timeout_seconds: int = 1800       # per page; a CPU reads a page in minutes
+    ocr_startup_wait_seconds: int = 600   # how long to wait for the model to load
+
     # Tesseract path (optional, for legacy pytesseract fallback)
     tesseract_cmd: Optional[str] = None
     

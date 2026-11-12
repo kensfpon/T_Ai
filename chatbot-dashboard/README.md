@@ -229,7 +229,7 @@ Show answer + sources to user
 | Excel | `.xlsx`, `.xls` | Sensor data, alarm list |
 | Word | `.docx`, `.doc` | SOP, procedures |
 | Text | `.txt` | Logs, PLC comments |
-| Images | `.jpg`, `.png` | Screenshots (OCR) |
+| Images | `.jpg`, `.png` | Screenshots, scanned pages (Thai + English OCR) |
 
 ---
 
@@ -254,9 +254,53 @@ python backend/run.py
 ```
 
 ### Option 2: Docker Compose
+Runs the whole system: PostgreSQL, the backend, the Thai OCR service, the web UI and Ollama.
+
 ```bash
-docker-compose up
+cd chatbot-dashboard
+
+# CPU only (works on any machine; OCR is slow)
+docker compose up -d --build
+
+# With an NVIDIA GPU (recommended for OCR)
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
 ```
+
+Then open `http://localhost:8080`.
+
+| Service | URL | Notes |
+|---------|-----|-------|
+| Web UI | `http://localhost:8080` | static files served by nginx |
+| Backend API | `http://localhost:8000` | docs at `/docs`, status at `/health` |
+| Thai OCR | `http://localhost:8001` | `/health` answers 200 once the model is loaded |
+| Ollama | `http://localhost:11434` | pull a model once: `docker exec rag_ollama ollama pull <model>` |
+| PostgreSQL | `localhost:5432` | data is kept in the `postgres_data` volume |
+
+Settings go in a `.env` file next to `docker-compose.yml` (all optional):
+
+```bash
+GEMINI_API_KEY=...
+AI_PROVIDER=ollama          # or gemini
+POSTGRES_PORT=5434          # if PostgreSQL already uses 5432 on this machine
+OLLAMA_PORT=11435           # if Ollama already uses 11434 on this machine
+OLLAMA_URL=http://host.docker.internal:11434   # use the Ollama installed on the host instead
+OCR_DEVICE=cpu              # keep the GPU free for Ollama
+OCR_ENGINE=openthai         # or easyocr
+```
+
+#### Thai OCR (OpenThai 2.0 OCR Markdown)
+Images and scanned PDFs are read by [iapp/OpenThai2.0-OCR-Markdown](https://huggingface.co/iapp/OpenThai2.0-OCR-Markdown),
+a 0.63B Thai fine-tune of NVIDIA Nemotron 3.5 Parse (licence: OpenMDW-1.1). It runs in its own
+container, `thai_ocr` (see `ocr-service/`), and returns each page as Markdown with tables as HTML.
+
+- The first build downloads the 2.5 GB model into the image; later starts need no network.
+- On a GPU a page takes seconds. On a CPU it took about 1 to 2 minutes a page in our test
+  (4 cores), longer when other programs are busy. An upload sent while the model is still
+  loading waits for it.
+- A page that cannot be read completely is skipped and listed in the document's
+  `failed_pages` metadata. If no page can be read, the document is marked `failed`.
+- To run the backend outside Docker but keep this OCR, start only the OCR container
+  (`docker compose up -d thai_ocr`) and leave `OPENTHAI_OCR_URL=http://localhost:8001`.
 
 ### Option 3: Azure Container Apps
 ```bash
@@ -436,8 +480,9 @@ psql rag_chatbot
 Ctrl+C
 
 # Docker
-docker-compose up
-docker-compose down
+docker compose up -d --build
+docker compose logs -f thai_ocr rag_backend
+docker compose down
 ```
 
 ---

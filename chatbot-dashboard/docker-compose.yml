@@ -1,5 +1,14 @@
 version: '3.9'
 
+# Run everything:   docker compose up -d --build
+# With NVIDIA GPU:  docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+# Then open http://localhost:8080
+#
+# Host ports can be changed in a .env file next to this one, e.g. when
+# PostgreSQL or Ollama is already running on this machine:
+#   POSTGRES_PORT=5434
+#   OLLAMA_PORT=11435
+
 services:
   # PostgreSQL Database (required for document metadata & chat history)
   postgres:
@@ -10,7 +19,7 @@ services:
       POSTGRES_PASSWORD: rag_password_secure
       POSTGRES_DB: rag_chatbot
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -21,6 +30,26 @@ services:
     networks:
       - rag_network
 
+  # Thai OCR: iApp OpenThai 2.0 OCR Markdown (page image -> Markdown).
+  # The image holds the 2.5 GB model, so the first build takes a while.
+  # Runs on the CPU here; add docker-compose.gpu.yml to use an NVIDIA GPU.
+  thai_ocr:
+    build:
+      context: ./ocr-service
+    container_name: rag_thai_ocr
+    environment:
+      OCR_DEVICE: ${OCR_DEVICE:-auto}
+    ports:
+      - "${OCR_PORT:-8001}:8001"
+    networks:
+      - rag_network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
+
   # FastAPI RAG Backend
   rag_backend:
     build:
@@ -30,47 +59,66 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      thai_ocr:
+        condition: service_started
     environment:
       DATABASE_URL: postgresql+asyncpg://rag_user:rag_password_secure@postgres:5432/rag_chatbot
       API_HOST: 0.0.0.0
       API_PORT: 8000
       DEBUG: "False"
-      AI_PROVIDER: gemini
+      AI_PROVIDER: ${AI_PROVIDER:-gemini}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-your_key_here}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       CHROMA_PERSIST_DIRECTORY: ./data/chroma_db
+      OCR_ENGINE: ${OCR_ENGINE:-openthai}
+      OPENTHAI_OCR_URL: http://thai_ocr:8001
     ports:
       - "8000:8000"
+    extra_hosts:
+      # lets OLLAMA_URL=http://host.docker.internal:11434 reach an Ollama on the host (Linux too)
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./backend/uploads:/app/uploads
       - ./backend/data:/app/data
     networks:
       - rag_network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
       timeout: 10s
       retries: 3
+
+  # Web UI (static files). It calls the backend at http://localhost:8000.
+  frontend:
+    image: nginx:1.27-alpine
+    container_name: rag_frontend
+    depends_on:
+      - rag_backend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./style.css:/usr/share/nginx/html/style.css:ro
+      - ./app.js:/usr/share/nginx/html/app.js:ro
+      - ./app-rag-enhanced.js:/usr/share/nginx/html/app-rag-enhanced.js:ro
+      - ./rag-service.js:/usr/share/nginx/html/rag-service.js:ro
+      - ./tai-ui.js:/usr/share/nginx/html/tai-ui.js:ro
+    networks:
+      - rag_network
 
   # Optional: Ollama (for local AI inference)
   ollama:
     image: ollama/ollama:latest
     container_name: rag_ollama
     ports:
-      - "11434:11434"
+      - "${OLLAMA_PORT:-11434}:11434"
     environment:
       - OLLAMA_HOST=0.0.0.0:11434
     volumes:
       - ollama_data:/root/.ollama
     networks:
       - rag_network
-    # Optional: Uncomment to use GPU
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: 1
-    #           capabilities: [gpu]
+    # GPU: use docker-compose.gpu.yml
 
 volumes:
   postgres_data:

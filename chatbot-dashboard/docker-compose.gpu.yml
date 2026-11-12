@@ -1,0 +1,29 @@
+# NVIDIA GPU override. Use together with docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+#
+# Needs an NVIDIA driver on the host and GPU support in Docker
+# (Docker Desktop with WSL 2 on Windows, or nvidia-container-toolkit on Linux).
+
+services:
+  thai_ocr:
+    build:
+      args:
+        # PyTorch built for CUDA 12.8 instead of the CPU-only wheels.
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cu128
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

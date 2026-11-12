@@ -640,7 +640,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const uploadResult = await ragService.uploadOCR(_ocrFile, forceOcr);
             const docId = uploadResult.document_id;
 
-            if (statusText) statusText.textContent = 'กำลังอ่านข้อความด้วย EasyOCR (Thai+EN)...';
+            if (statusText) statusText.textContent = 'กำลังอ่านข้อความด้วย OpenThai 2.0 OCR (Thai+EN)...';
             if (progressBar) progressBar.style.width = '30%';
 
             // Animate progress bar while polling

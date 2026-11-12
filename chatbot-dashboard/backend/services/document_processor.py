@@ -1,9 +1,9 @@
 """
 Document Processing Service
 Development Comment: Modular service for extracting text from various document formats.
-Supports: PDF, Excel, Word, TXT, Images (OCR via EasyOCR). Handles chunking and preprocessing.
-Error Handling: Specific exceptions for each format, fallback to raw content on OCR failure.
-OCR: Uses EasyOCR (Thai+English, no Tesseract binary required) + PyMuPDF for PDF rendering.
+Supports: PDF, Excel, Word, TXT, Images (OCR). Handles chunking and preprocessing.
+Error Handling: Specific exceptions for each format; an OCR failure raises OCRError.
+OCR: services.ocr_service (OpenThai 2.0 OCR Markdown by default) + PyMuPDF for PDF rendering.
 """
 
 import asyncio
@@ -115,12 +115,12 @@ class DocumentProcessor:
             return text, meta
 
     # ------------------------------------------------------------------ #
-    #  Image file extraction via EasyOCR                                  #
+    #  Image file extraction via OCR                                      #
     # ------------------------------------------------------------------ #
 
     @staticmethod
     async def _extract_image_ocr(file_path: str) -> Tuple[str, dict]:
-        """Extract text from an image file via EasyOCR (Thai + English)."""
+        """Extract text from an image file via OCR (Thai + English)."""
         from services.ocr_service import OCRService
         text, meta = await OCRService.extract_text_from_image(file_path)
         if not text.strip():
@@ -133,7 +133,7 @@ class DocumentProcessor:
 
     @staticmethod
     async def _extract_image(file_path: str) -> Tuple[str, dict]:
-        """Deprecated: falls through to EasyOCR."""
+        """Deprecated: falls through to the OCR service."""
         return await DocumentProcessor._extract_image_ocr(file_path)
 
     # ------------------------------------------------------------------ #

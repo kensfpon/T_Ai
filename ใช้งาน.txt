@@ -1,4 +1,39 @@
-วิธีการรันระบบด้วยตัวเองในอนาคต
+วิธีรันทั้งระบบผ่าน Docker (แนะนำ)
+ต้องติดตั้ง Docker Desktop ก่อน แล้วเปิด Terminal ที่โฟลเดอร์ chatbot-dashboard:
+powershell
+
+cd chatbot-dashboard
+
+เครื่องที่ไม่มีการ์ดจอ NVIDIA (OCR จะช้า ประมาณ 1-2 นาทีต่อหน้า):
+powershell
+docker compose up -d --build
+
+เครื่องที่มีการ์ดจอ NVIDIA (แนะนำสำหรับ OCR):
+powershell
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+
+ครั้งแรกจะใช้เวลานาน เพราะต้องดาวน์โหลดโมเดล OCR ภาษาไทย (OpenThai 2.0 OCR Markdown) ขนาด 2.5 GB
+เสร็จแล้วเปิดหน้าเว็บที่: http://localhost:8080
+
+ตรวจสอบสถานะ:
+  Backend:  http://localhost:8000/health
+  Thai OCR: http://localhost:8001/health  (ตอบ "status": "ready" เมื่อโหลดโมเดลเสร็จ)
+
+ดู log / หยุดระบบ:
+powershell
+docker compose logs -f thai_ocr rag_backend
+docker compose down
+
+ถ้าเครื่องมี PostgreSQL หรือ Ollama รันอยู่แล้ว พอร์ตจะชนกัน ให้สร้างไฟล์ .env ไว้ข้าง docker-compose.yml:
+  POSTGRES_PORT=5434
+  OLLAMA_PORT=11435
+หรือถ้าต้องการใช้ Ollama ที่ติดตั้งบนเครื่องอยู่แล้ว (ไม่ต้องโหลดโมเดลใหม่) ให้เพิ่ม:
+  OLLAMA_URL=http://host.docker.internal:11434
+
+หมายเหตุ: ฐานข้อมูลใน Docker เป็นคนละชุดกับ PostgreSQL บนเครื่อง เอกสารเดิมต้องอัปโหลดใหม่
+
+
+วิธีการรันระบบด้วยตัวเองในอนาคต (แบบไม่ใช้ Docker)
 หากต้องการรัน Backend ใหม่ ให้ทำตามขั้นตอนดังนี้:
 
 เปิด Terminal และเข้าไปที่โฟลเดอร์ backend:

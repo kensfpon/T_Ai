@@ -1,0 +1,19 @@
+# Keep local environments, secrets and runtime data out of the build context
+# (and out of the images).
+.git
+venv/
+.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+
+# Secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Runtime data (mounted as volumes instead)
+backend/uploads/
+backend/data/
+**/*.db
+**/*.sqlite*
